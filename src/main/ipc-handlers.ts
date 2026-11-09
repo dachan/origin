@@ -18,8 +18,8 @@ import type {
   OnePasswordResult,
 } from '../shared/types';
 
-// In-flight 1Password auto-fills, by PTY.
-const pendingAutoFills = new Map<string, AbortController>();
+// In-flight 1Password fills, by PTY.
+const pendingFills = new Map<string, AbortController>();
 
 // Files that macOS runs, installs, or follows when opened, rather than showing
 // them in an app.
@@ -44,6 +44,27 @@ async function isRunnable(filePath: string): Promise<boolean> {
 // "Server › root" names which of an item's passwords was filled.
 function fillTitle({ item, field }: OnePasswordFill): string {
   return field.label === 'password' ? item.title : `${item.title} › ${field.label}`;
+}
+
+// Reads the password and writes it straight to the PTY. A fill can wait up to
+// two minutes for approval, so the renderer can cancel it; a newer fill for
+// the same PTY cancels an older one. Resolves to the title filled, or null
+// when cancelled.
+async function fillPrompt(
+  ptyId: string,
+  fill: OnePasswordFill,
+  promptKey: string
+): Promise<OnePasswordResult<string | null>> {
+  pendingFills.get(ptyId)?.abort();
+  const controller = new AbortController();
+  pendingFills.set(ptyId, controller);
+  const result = await onePassword.readPassword(fill, promptKey, controller.signal);
+  if (pendingFills.get(ptyId) === controller) pendingFills.delete(ptyId);
+
+  if (controller.signal.aborted) return { ok: true, value: null };
+  if (!result.ok) return result;
+  ptyManager.write(ptyId, result.value + '\n');
+  return { ok: true, value: fillTitle(fill) };
 }
 
 // Only the app's own page may call into the main process. The window can't
@@ -234,12 +255,7 @@ export function registerIpcHandlers(): void {
     async (
       _event,
       { ptyId, fill, promptKey }: { ptyId: string; fill: OnePasswordFill; promptKey: string }
-    ): Promise<OnePasswordResult<null>> => {
-      const result = await onePassword.readPassword(fill, promptKey);
-      if (!result.ok) return result;
-      ptyManager.write(ptyId, result.value + '\n');
-      return { ok: true, value: null };
-    }
+    ): Promise<OnePasswordResult<string | null>> => fillPrompt(ptyId, fill, promptKey)
   );
 
   // Names the item and field remembered for this prompt, so the renderer can
@@ -263,23 +279,13 @@ export function registerIpcHandlers(): void {
     ): Promise<OnePasswordResult<string | null>> => {
       const fill = await onePassword.rememberedFor(promptKey);
       if (!fill) return { ok: true, value: null };
-
-      pendingAutoFills.get(ptyId)?.abort();
-      const controller = new AbortController();
-      pendingAutoFills.set(ptyId, controller);
-      const result = await onePassword.readPassword(fill, promptKey, controller.signal);
-      if (pendingAutoFills.get(ptyId) === controller) pendingAutoFills.delete(ptyId);
-
-      if (controller.signal.aborted) return { ok: true, value: null };
-      if (!result.ok) return result;
-      ptyManager.write(ptyId, result.value + '\n');
-      return { ok: true, value: fillTitle(fill) };
+      return fillPrompt(ptyId, fill, promptKey);
     }
   );
 
   // The user started typing the password themselves, or left the prompt.
-  on('op:cancelAutoFill', (_event, ptyId: string) => {
-    pendingAutoFills.get(ptyId)?.abort();
+  on('op:cancelFill', (_event, ptyId: string) => {
+    pendingFills.get(ptyId)?.abort();
   });
 
   on('clipboard:write', (_event, text: unknown) => {

@@ -71,11 +71,22 @@ const OnePasswordPicker: React.FC<OnePasswordPickerProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: 'loading', message: 'Waiting for 1Password…' });
   const listRef = useRef<HTMLDivElement>(null);
+  // Bumped to drop the result of a request made before Escape or closing.
+  const requestIdRef = useRef(0);
+  const isFillingRef = useRef(false);
+
+  // Closing mid-fill cancels it, so a later approval types nothing.
+  useEffect(() => {
+    return () => {
+      requestIdRef.current++;
+      if (isFillingRef.current) window.electronAPI.opCancelFill(ptyId);
+    };
+  }, [ptyId]);
 
   useEffect(() => {
-    let mounted = true;
+    const id = ++requestIdRef.current;
     window.electronAPI.opListItems(promptKey).then((result) => {
-      if (!mounted) return;
+      if (id !== requestIdRef.current) return;
       if (!result.ok) {
         setStatus({ kind: 'error', message: result.error });
         return;
@@ -87,9 +98,6 @@ const OnePasswordPicker: React.FC<OnePasswordPickerProps> = ({
       setRememberedFieldId(result.value.rememberedFieldId);
       setStatus({ kind: 'ready' });
     });
-    return () => {
-      mounted = false;
-    };
   }, [promptKey]);
 
   const rows = useMemo(
@@ -107,18 +115,34 @@ const OnePasswordPicker: React.FC<OnePasswordPickerProps> = ({
   }, [selectedIndex]);
 
   const fill = async (item: OnePasswordItem, field: OnePasswordField) => {
+    const id = ++requestIdRef.current;
     setStatus({ kind: 'filling' });
+    isFillingRef.current = true;
     const result = await window.electronAPI.opFill(ptyId, { item, field }, promptKey);
-    if (result.ok) {
+    if (id !== requestIdRef.current) return;
+    isFillingRef.current = false;
+    if (!result.ok) {
+      setStatus({ kind: 'error', message: result.error });
+    } else if (result.value) {
       onFilled();
     } else {
-      setStatus({ kind: 'error', message: result.error });
+      setStatus({ kind: 'ready' });
     }
   };
 
+  // Escape while waiting for 1Password approval stops waiting.
+  const cancelFill = () => {
+    requestIdRef.current++;
+    isFillingRef.current = false;
+    window.electronAPI.opCancelFill(ptyId);
+    setStatus({ kind: 'ready' });
+  };
+
   const chooseItem = async (item: OnePasswordItem) => {
+    const id = ++requestIdRef.current;
     setStatus({ kind: 'loading', message: `Reading ${item.title}…` });
     const result = await window.electronAPI.opListFields(item);
+    if (id !== requestIdRef.current) return;
     if (!result.ok) {
       setStatus({ kind: 'error', message: result.error });
       return;
@@ -151,7 +175,8 @@ const OnePasswordPicker: React.FC<OnePasswordPickerProps> = ({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
-      if (step.kind === 'fields') backToItems();
+      if (status.kind === 'filling') cancelFill();
+      else if (step.kind === 'fields') backToItems();
       else onClose();
     } else if (e.key === 'ArrowDown') {
       setSelectedIndex((i) => (i < filtered.length - 1 ? i + 1 : 0));

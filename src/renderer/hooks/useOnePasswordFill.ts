@@ -46,7 +46,7 @@ export function useOnePasswordFill({
     pendingRef.current = false;
     autoFillIdRef.current++;
     setIsAutoFilling(false);
-    if (ptyId) window.electronAPI.opCancelAutoFill(ptyId);
+    if (ptyId) window.electronAPI.opCancelFill(ptyId);
   }, [ptyId]);
 
   useEffect(() => {
@@ -54,6 +54,9 @@ export function useOnePasswordFill({
       setPickerKey(null);
       setOffer(null);
       cancelAutoFill();
+      // Also drop a lookup still in flight, or its offer or picker would
+      // show up at the next prompt, keyed to this one.
+      autoFillIdRef.current++;
       return;
     }
     // Wait for xterm to draw the prompt line before reading it.
@@ -89,12 +92,18 @@ export function useOnePasswordFill({
         lastFillRef.current = { key, at: Date.now() };
         showToast(`Filled from 1Password: ${result.value}`);
         onFilled();
+      } else {
+        // The remembered item was forgotten since it was offered; pick again.
+        setOffer(null);
+        setPickerKey(key);
       }
     });
   }, [offer, ptyId, onFilled]);
 
+  // The picker replaces the offer: what it fills becomes the remembered item.
   const openPicker = useCallback(() => {
     cancelAutoFill();
+    setOffer(null);
     setPickerKey(readPrompt(terminalRef.current, lastCommandRef.current).key);
   }, [cancelAutoFill, terminalRef, lastCommandRef]);
 

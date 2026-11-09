@@ -11,6 +11,7 @@ import type { Terminal } from '@xterm/xterm';
 import type { StickyCommand } from '../types/commands';
 import type { CwdHistoryEntry } from '../terminal-file-link-provider';
 import { cursorLine, isPasswordPrompt } from '../password-prompt';
+import { writeShellLine } from '../shell-line';
 
 interface TerminalContextValue {
   ptyId: string | null;
@@ -44,10 +45,6 @@ interface TerminalContextValue {
 }
 
 const TerminalContext = createContext<TerminalContextValue | null>(null);
-
-// Ctrl+U (kill-line): clears anything already buffered on the shell's input
-// line (e.g. from tab completion) so the written command runs on its own.
-export const KILL_LINE = '\x15';
 
 // Cap the CWD-per-line history so it doesn't grow for the whole session.
 const MAX_CWD_HISTORY = 500;
@@ -133,7 +130,25 @@ export const TerminalProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  // Subscribe to PTY data and handle raw mode detection
+  // Raw mode follows xterm's own buffer: a full-screen app (vim, less, htop)
+  // switches to the alternate screen with any of its escape sequences, even
+  // one split across two chunks of output.
+  useEffect(() => {
+    const term = terminalRef.current;
+    if (!term) return;
+    const subscription = term.buffer.onBufferChange((buffer) => {
+      setIsRawMode(buffer.type === 'alternate');
+    });
+    return () => subscription.dispose();
+  }, []);
+
+  // Full-screen apps and passthrough mode take keystrokes directly, so they
+  // end the masked password input rather than hiding it until they're done.
+  useEffect(() => {
+    if (isRawMode || isPassthroughMode) setIsPasswordMode(false);
+  }, [isRawMode, isPassthroughMode]);
+
+  // Subscribe to PTY data and detect password prompts
   useEffect(() => {
     if (!ptyId) return;
 
@@ -151,21 +166,18 @@ export const TerminalProvider: React.FC<{ children: React.ReactNode }> = ({
         });
       }
 
-      // Detect alternate screen buffer (raw mode)
-      if (data.includes('\x1b[?1049h')) {
-        setIsRawMode(true);
-      }
-      if (data.includes('\x1b[?1049l')) {
-        setIsRawMode(false);
-      }
     });
 
     const unsubExit = window.electronAPI.onPtyExit(({ id }) => {
       if (id === ptyId) {
-        terminalRef.current?.write('\r\n[Process exited — restarting shell...]\r\n');
-        setIsRawMode(false);
+        // Leave a full-screen app's alternate screen the shell died in, so
+        // the message shows and raw mode ends with it.
+        terminalRef.current?.write('\x1b[?1049l\r\n[Process exited — restarting shell...]\r\n');
         setIsPassthroughMode(false);
         setIsPasswordMode(false);
+        // No shell until the new one is up, so input waits instead of going
+        // to the dead one.
+        setPtyId(null);
         spawnPty();
       }
     });
@@ -206,7 +218,7 @@ export const TerminalProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       // Send to PTY
-      window.electronAPI.ptyWrite(ptyId, KILL_LINE + command + '\n');
+      writeShellLine(ptyId, command);
       lastCommandRef.current = command;
 
       // Append to history
@@ -223,7 +235,7 @@ export const TerminalProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const clearTerminal = useCallback(() => {
     if (!ptyId) return;
-    window.electronAPI.ptyWrite(ptyId, KILL_LINE + 'clear\n');
+    writeShellLine(ptyId, 'clear');
   }, [ptyId]);
 
   const removeFromHistory = useCallback((command: string) => {

@@ -200,7 +200,8 @@ const CommandPalette: React.FC = () => {
             }}
             placeholder="Search commands..."
           />
-          {history.length > 0 && (
+          {/* Hidden while starring, so the two can't be pending at once. */}
+          {history.length > 0 && pinningCommand === null && (
             <button
               className={`palette-clear-all-btn ${confirmingClear ? 'confirming' : ''}`}
               onClick={() => {

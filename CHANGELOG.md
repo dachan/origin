@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.12
+
+- Enter on an empty input no longer runs what Tab completion left on the shell's line. Before, Tab-completing `git che`, clearing the input and pressing Enter ran `git checkout`. Clicking a directory link no longer adds `cd …` to that leftover text either.
+- Full-screen apps are detected from the terminal's own screen switch, so the command input no longer shows over `vim` or `less` when their escape sequence arrives split across two chunks of output or uses an older variant. A shell that exits inside a full-screen app no longer leaves the alternate screen on.
+- Switching to passthrough mode, or opening a full-screen app, at a password prompt ends the masked input instead of hiding it until you come back.
+- Commands typed while the shell restarts stay in the input instead of being lost.
+- 1Password: Escape while waiting for approval in the picker stops the fill, and closing the picker cancels it, so a late approval no longer types the password. A picker or offer from a prompt you just left no longer reappears at the next one. Opening the picker replaces the "Press Enter to fill" offer, and if the remembered item has been forgotten since it was offered, Enter opens the picker instead of doing nothing.
+- The palette hides Clear History while you're starring a command.
+
 ## 0.1.11
 
 - Switch to the masked password input only when the line the cursor is on ends in a password prompt. Before, any output mentioning "password" did it, such as `echo "password: …"`, a log line, or a file viewed in `less`. Prompts inside full-screen apps and passthrough mode are left alone, since those take keystrokes directly.

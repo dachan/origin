@@ -6,6 +6,7 @@ import type {
   IBufferLine,
 } from '@xterm/xterm';
 import type { ResolvedToken } from '../shared/types';
+import { writeShellLine } from './shell-line';
 
 // Tokens that look like ls -l metadata rather than filenames
 const SKIP_PATTERNS = [
@@ -219,7 +220,7 @@ export class FileSystemLinkProvider implements ILinkProvider {
           if (_event.button !== 0) return;
           if (type === 'directory') {
             const escaped = fullPath.replace(/'/g, "'\\''");
-            window.electronAPI.ptyWrite(ptyId, `cd '${escaped}'\n`);
+            writeShellLine(ptyId, `cd '${escaped}'`);
           } else if (!isRemote) {
             // Can only open files that exist locally
             window.electronAPI.fsOpenFile(fullPath);

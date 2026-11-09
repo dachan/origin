@@ -1,5 +1,5 @@
 import type { Terminal } from '@xterm/xterm';
-import { KILL_LINE } from './context/TerminalContext';
+import { KILL_LINE, noteCompletionTyped } from './shell-line';
 
 // The shell's output counts as finished once it has been quiet this long,
 // and is given at most this long in all.
@@ -53,6 +53,7 @@ export async function completeInShell(
   // right after the prompt.
   await writeAndSettle(term, ptyId, KILL_LINE);
   const prompt = textBeforeCursor(term);
+  noteCompletionTyped();
   await writeAndSettle(term, ptyId, input + '\t');
   const line = textBeforeCursor(term);
   return line.startsWith(prompt) ? line.slice(prompt.length) : null;

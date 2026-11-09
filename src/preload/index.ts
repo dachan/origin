@@ -85,7 +85,7 @@ const api = {
     ptyId: string,
     fill: OnePasswordFill,
     promptKey: string
-  ): Promise<OnePasswordResult<null>> =>
+  ): Promise<OnePasswordResult<string | null>> =>
     ipcRenderer.invoke('op:fill', { ptyId, fill, promptKey }),
 
   opRememberedTitle: (promptKey: string): Promise<string | null> =>
@@ -94,8 +94,8 @@ const api = {
   opAutoFill: (ptyId: string, promptKey: string): Promise<OnePasswordResult<string | null>> =>
     ipcRenderer.invoke('op:autoFill', { ptyId, promptKey }),
 
-  opCancelAutoFill: (ptyId: string): void => {
-    ipcRenderer.send('op:cancelAutoFill', ptyId);
+  opCancelFill: (ptyId: string): void => {
+    ipcRenderer.send('op:cancelFill', ptyId);
   },
 
   // Menu events

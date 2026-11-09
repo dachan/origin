@@ -6,6 +6,7 @@ import Prompt from './Prompt';
 import { CommandLineIcon, KeyIcon } from './icons';
 import { useOnePasswordFill } from '../hooks/useOnePasswordFill';
 import { completeInShell } from '../shell-completion';
+import { writeBlankLine } from '../shell-line';
 
 const CommandInput: React.FC = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -101,13 +102,14 @@ const CommandInput: React.FC = () => {
       // --- Command execution ---
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
+        // While the shell restarts there's nothing to run it; keep the input.
+        if (!ptyId) return;
         if (inputValue.trim()) {
           executeCommand(inputValue);
           setInputValue('');
           setShowAutocomplete(false);
-        } else if (ptyId) {
-          // Empty enter — send newline to PTY
-          window.electronAPI.ptyWrite(ptyId, '\n');
+        } else {
+          writeBlankLine(ptyId);
         }
         return;
       }
