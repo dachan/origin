@@ -10,7 +10,7 @@ const execFileAsync = promisify(execFile);
 
 // Startup files so each prompt after the first is preceded by a blank line.
 // ZDOTDIR points at this directory; the files source the user's real config.
-const ZSH_ENV = `export ORIGIN_USER_ZDOTDIR="\${ORIGIN_USER_ZDOTDIR:-\$HOME}"
+const ZSH_ENV = `export ORIGIN_USER_ZDOTDIR="\${ORIGIN_USER_ZDOTDIR:-$HOME}"
 if [[ -r "\${ORIGIN_USER_ZDOTDIR}/.zshenv" ]]; then
   source "\${ORIGIN_USER_ZDOTDIR}/.zshenv"
 fi
@@ -26,7 +26,7 @@ const ZSH_PROFILE = `if [[ -r "\${ORIGIN_USER_ZDOTDIR}/.zprofile" ]]; then
 fi
 `;
 
-const ZSH_RC = `_origin_user_zdotdir="\${ORIGIN_USER_ZDOTDIR:-\$HOME}"
+const ZSH_RC = `_origin_user_zdotdir="\${ORIGIN_USER_ZDOTDIR:-$HOME}"
 export ZDOTDIR="\${_origin_user_zdotdir}"
 if [[ -r "\${_origin_user_zdotdir}/.zshrc" ]]; then
   source "\${_origin_user_zdotdir}/.zshrc"
@@ -56,7 +56,7 @@ origin_command_gap() {
   [[ -n "\${_origin_gap_ready-}" ]] && echo
   _origin_gap_ready=1
 }
-PROMPT_COMMAND="origin_command_gap\${PROMPT_COMMAND:+;\$PROMPT_COMMAND}"
+PROMPT_COMMAND="origin_command_gap\${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 `;
 
 function writeIfChanged(filePath: string, contents: string): void {

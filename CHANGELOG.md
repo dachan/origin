@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.13
+
+- Icons share one size and stroke weight. Before, their strokes ranged from about 1px to 1.6px and some looked larger than others; now every icon is 16px with a 1.5px stroke, and every icon button is 24px. The command input and passthrough bars are 2px taller as a result.
+- `npm run lint` passes. The Electron Forge packages are no longer reported as unresolved, since TypeScript already checks those imports, and the Forge config drops `loggerPort`, an option Forge 8 no longer reads.
+
 ## 0.1.12
 
 - Enter on an empty input no longer runs what Tab completion left on the shell's line. Before, Tab-completing `git che`, clearing the input and pressing Enter ran `git checkout`. Clicking a directory link no longer adds `cd …` to that leftover text either.

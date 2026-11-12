@@ -303,21 +303,21 @@ const TerminalOutput: React.FC<{ children?: React.ReactNode }> = ({ children }) 
             placeholder="Find in terminal..."
           />
           <button
-            className="terminal-search-btn"
+            className="icon-btn"
             onClick={() => searchAddonRef.current?.findPrevious(searchQuery, SEARCH_FIND_OPTIONS)}
             title="Previous (Shift+Enter)"
           >
-            <ChevronUpIcon strokeWidth={2} />
+            <ChevronUpIcon />
           </button>
           <button
-            className="terminal-search-btn"
+            className="icon-btn"
             onClick={() => searchAddonRef.current?.findNext(searchQuery, SEARCH_FIND_OPTIONS)}
             title="Next (Enter)"
           >
-            <ChevronDownIcon strokeWidth={2} />
+            <ChevronDownIcon />
           </button>
           <button
-            className="terminal-search-btn"
+            className="icon-btn"
             onClick={closeSearch}
             title="Close (Escape)"
           >
@@ -330,7 +330,7 @@ const TerminalOutput: React.FC<{ children?: React.ReactNode }> = ({ children }) 
         <div className="passthrough-indicator">
           <span className="passthrough-label">Passthrough mode enabled</span>
           <button
-            className="passthrough-exit-btn"
+            className="icon-btn"
             onClick={togglePassthroughMode}
             title="Exit Passthrough Mode (Cmd+E)"
           >

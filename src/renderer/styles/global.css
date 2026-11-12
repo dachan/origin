@@ -51,6 +51,30 @@ body,
   z-index: 10;
 }
 
+/* Shared square icon button. Every icon button uses this one size so the
+   16px icons inside sit at the same inset everywhere. */
+.icon-btn {
+  background: none;
+  border: 1px solid #292e42;
+  border-radius: var(--radius-sm);
+  color: #565f89;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  flex-shrink: 0;
+  transition: all 0.1s ease;
+}
+
+.icon-btn:hover {
+  background: #292e42;
+  color: #c0caf5;
+  border-color: #3b4261;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: var(--space-sm);

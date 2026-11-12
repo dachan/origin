@@ -398,7 +398,7 @@ const CommandInput: React.FC = () => {
               spellCheck={false}
             />
             <button
-              className="passthrough-toggle-btn"
+              className="icon-btn"
               onClick={onePassword.openPicker}
               title="Fill from 1Password (Cmd+\)"
             >
@@ -421,7 +421,7 @@ const CommandInput: React.FC = () => {
           />
         )}
         <button
-          className="passthrough-toggle-btn"
+          className="icon-btn"
           onClick={togglePassthroughMode}
           title="Passthrough Mode (Cmd+E)"
         >

@@ -290,7 +290,7 @@ const CommandPalette: React.FC = () => {
               </div>
               {item.type === 'sticky' ? (
                 <button
-                  className="palette-item-action"
+                  className="icon-btn palette-item-action"
                   onClick={(e) => handleUnpin(e, item.id)}
                   title="Unstar"
                 >
@@ -299,14 +299,14 @@ const CommandPalette: React.FC = () => {
               ) : (
                 <>
                   <button
-                    className="palette-item-action palette-item-pin"
+                    className="icon-btn palette-item-action palette-item-pin"
                     onClick={(e) => handlePin(e, item.command)}
                     title="Star command"
                   >
                     <StarOutlineIcon />
                   </button>
                   <button
-                    className="palette-item-action palette-item-delete"
+                    className="icon-btn palette-item-action palette-item-delete"
                     onMouseDown={(e) => handleRemoveHistory(e, item.command)}
                     title="Remove from history"
                   >

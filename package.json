@@ -1,7 +1,7 @@
 {
   "name": "origin",
   "productName": "Origin",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Origin",
   "main": ".webpack/main/index.cjs",
   "private": true,
