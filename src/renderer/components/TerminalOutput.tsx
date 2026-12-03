@@ -129,11 +129,14 @@ const TerminalOutput: React.FC<{ children?: React.ReactNode }> = ({ children }) 
       convertEol: true,
     });
 
-    // Patch registerDecoration to inject foregroundColor for search decorations
+    // Patch registerDecoration to inject foregroundColor for search decorations.
+    // Matches go on the bottom layer and the active match on the top one: on a
+    // shared layer xterm draws whichever decoration was added first on that
+    // line last, so Enter's new active match was hidden under its highlight.
     const origRegisterDecoration = term.registerDecoration.bind(term);
     term.registerDecoration = (opts: IDecorationOptions) => {
       if (opts.backgroundColor === SEARCH_MATCH_BG) {
-        opts = { ...opts, foregroundColor: SEARCH_MATCH_FG, layer: 'top' };
+        opts = { ...opts, foregroundColor: SEARCH_MATCH_FG, layer: 'bottom' };
       } else if (opts.backgroundColor === SEARCH_ACTIVE_BG) {
         opts = { ...opts, foregroundColor: SEARCH_ACTIVE_FG, layer: 'top' };
       }

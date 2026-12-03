@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.14
+
+- Find: Enter and Shift+Enter show which match is current again. The selection moved, but the orange highlight for the current match was drawn under the yellow one for every match, so after the first press nothing looked current.
+- The README is written for people using Origin and plays a demo video of the app.
+
 ## 0.1.13
 
 - Icons share one size and stroke weight. Before, their strokes ranged from about 1px to 1.6px and some looked larger than others; now every icon is 16px with a 1.5px stroke, and every icon button is 24px. The command input and passthrough bars are 2px taller as a result.

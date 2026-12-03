@@ -1,119 +1,106 @@
 # Origin
 
-> **Early Prototype** — This project is in active early development. Features may be incomplete, APIs may change, and rough edges are expected. Feedback and contributions welcome.
+A terminal for macOS with a smarter command line. You type commands into a real text box with autocomplete from your history, click file names to open them, fill password prompts from 1Password and keep your most-used commands a keystroke away. Your own shell runs underneath, so everything you already use keeps working.
 
-A modern terminal replacement built with Electron, xterm.js, and React. Origin enhances the standard shell experience with smart command input, persistent history, pinnable commands, and clickable file/directory links.
+https://github.com/user-attachments/assets/db710504-4519-42ae-9cc0-4c2170a7eeeb
 
-## Features
+> **Early prototype.** Origin is in active development. Expect rough edges, and please report anything that breaks.
 
-### Terminal
-- GPU-accelerated rendering via WebGL (with DOM fallback)
-- 10,000-line scrollback buffer
-- Clickable URLs detected automatically
-- Adjustable font size (Cmd+=/-, persisted across sessions)
-- Tokyo Night color theme with full 16-color ANSI palette
-- Auto-restarts shell on exit
-- Blank line between command prompts after the first, so output is easier to scan
-- Window size and position remembered between sessions
+## Install
 
-### Clickable Files & Directories
-- Hover over filenames in terminal output to see them highlighted
-- Click a **directory** to `cd` into it
-- Click a **file** to open it with the OS default app; executables, scripts, installers, and link files are shown in Finder instead of run
-- Web links in output open in your default browser
-- Hover tooltip shows file size, created date, and modified date, and follows the pointer
-- Supports filenames with spaces (from `ls` column output)
-- Filters out `ls -l` metadata (permissions, dates, sizes) so only real paths are clickable
-- Links from older `ls` output stay clickable after `cd`ing elsewhere (CWD history tracking)
-- Works over **SSH** — detects directories and files from `ls --color` ANSI colors when the filesystem is remote
+1. Download the latest `Origin-darwin-arm64-….zip` from [Releases](https://github.com/dachan/origin/releases/latest). Builds are for Macs with Apple silicon.
+2. Unzip it and move **Origin** to your Applications folder.
+3. The app isn't notarized yet, so the first time you open it, Control-click it and choose **Open**, or allow it under **System Settings › Privacy & Security**.
 
-### Command Input
-- Multi-line input with auto-expanding height
-- Autocomplete from command history (prefix-matched, top 10 results)
-- Tab completes in your shell and fills the completed command into the input
-- Up and Down walk command history from the first and last line of the input
-- Persistent command history across sessions
-- Syncs with shell history (`~/.zsh_history` / `~/.bash_history`)
-- **Password masking** — automatically detects password prompts (`sudo`, `ssh`, `git`, etc.) when the line the cursor is on ends in one, and switches to a masked input field; passwords are never saved to history. Input sent while a program is reading a secret with echo off (a prompt Origin didn't recognize) is kept out of history too
-- **Fill from 1Password** — at a password prompt Origin offers the 1Password password you used last time for that prompt and server; press **Enter** to fill it (after Touch ID), or type the password instead. Nothing is filled without that keypress, since any program can print text that looks like a password prompt. If nothing is remembered yet, a picker opens to choose an item; when the item holds several passwords (say a server's root and user passwords), pick which one, with the field named after the prompt's user preselected. Origin remembers the choice. Escape in the picker while it waits for 1Password approval stops that fill. Press Escape to type the password yourself instead, or **Cmd+\\** (or the key button) to open the picker again. Works for remote prompts over SSH too, including one-off `ssh host "sudo …"` commands, which are remembered per ssh host. Needs the [1Password CLI](https://developer.1password.com/docs/cli/get-started/) (`brew install 1password-cli`) with "Integrate with 1Password CLI" turned on in 1Password.
+Origin starts your login shell (zsh or bash) with your usual config.
 
-### Terminal Search
-- **Cmd+F** to open Find bar
-- Highlights all matches in yellow with dark text
-- Navigate between matches with Enter / Shift+Enter
-- Escape to close
+## The command line
 
-### Command Palette
-- Quick access to recent and starred commands
-- Star frequently used commands with custom labels
-- Drag to reorder starred commands
-- Remove individual commands from history
-- Clear all history with one click (with confirmation)
-- Search filters both labels and commands
+Commands go into the input bar at the bottom of the window instead of straight into the terminal.
 
-### Context Menu
-- Right-click in terminal or input area
-- Copy selected text
-- Search selected text in terminal
-- Paste into command input
-- Clear terminal
+- **Autocomplete from your history.** Start typing and Origin suggests earlier commands that begin the same way. Press **Tab** to take a suggestion, or to run your shell's own Tab completion and get the result back in the input.
+- **Multi-line commands.** **Shift+Enter** adds a line, and the input grows to fit.
+- **History that follows you.** **Up** and **Down** walk through earlier commands. Origin keeps its own history and also reads your shell's (`~/.zsh_history` or `~/.bash_history`).
+- **Quick edits.** **Shift+Backspace** deletes back to the previous space or `/`.
 
-### Toast Notifications
-- Non-intrusive feedback for actions (star/unstar, clear history, font size changes)
+## Clickable files and folders
 
-### Raw Mode
-- Automatically detects interactive programs (vim, less, top, etc.)
-- Forwards keyboard input directly to the PTY
-- Hides command input and gives full focus to the terminal
+File and folder names in the output (from `ls`, for example) are links.
 
-### Passthrough Mode
-- Toggle with **Cmd+E** for interactive CLI tools that don't use alternate screen (e.g. Claude, Python REPL, Node, SSH)
-- Forwards keystrokes directly to the PTY via xterm.js
-- Toggle button in command input bar, Terminal menu, or keyboard shortcut
-- Banner with exit button displayed when active
+- Hover a name to see when it was created and changed, and a file's size.
+- Click a **folder** to `cd` into it. Click a **file** to open it in its default app. Programs, scripts, installers and links are shown in Finder instead of being run.
+- Web addresses open in your browser.
+- Names from earlier output stay clickable after you change folders, and file names with spaces work.
+- Over **SSH**, folders and files are recognised from `ls --color` output on the remote machine.
 
-## Keyboard Shortcuts
+## Password prompts and 1Password
+
+When a command asks for a password (`sudo`, `ssh`, `git` and others), the input switches to a masked password field. Passwords are never saved to your history, and neither is anything typed while a program has turned off echo to read a secret. If Origin mistakes other output for a password prompt, press **Escape** to get the normal input back.
+
+If you use 1Password, Origin can fill the prompt for you:
+
+- The first time, a picker opens so you can choose the item (and, for an item with several passwords, which one). Origin remembers your choice for that prompt and server.
+- Next time, the input reads **Press Enter to fill … from 1Password**. Press **Enter** and approve with Touch ID, or just type the password yourself.
+- Nothing is filled without that keypress, because any program could print text that looks like a password prompt.
+- **Cmd+\\** (or the key button) opens the picker again, and **Escape** closes it.
+- It works over SSH too, including one-off commands like `ssh host "sudo …"`.
+
+Filling needs the [1Password CLI](https://developer.1password.com/docs/cli/get-started/) (`brew install 1password-cli`) with **Integrate with 1Password CLI** turned on in 1Password's settings. The password goes straight to the prompt; Origin never displays or stores it.
+
+## Command palette
+
+Press **Cmd+K** for your recent commands.
+
+- Click the star on a command to keep it at the top of the palette, with a label of your choice.
+- Type to filter by label or command, and press Enter to run one.
+- Drag starred commands to reorder them, remove single commands from history or clear it all.
+
+## Find
+
+**Cmd+F** opens a find bar over the terminal. Every match is highlighted; **Enter** and **Shift+Enter** move between them and **Escape** closes the bar.
+
+## Full-screen and interactive programs
+
+- Programs that take over the screen, such as `vim`, `less` and `top`, get your keystrokes directly and the input bar steps aside.
+- For interactive tools that don't, such as a Python or Node prompt, Claude Code or an SSH session, press **Cmd+E** (or the button at the right of the input) to send keystrokes straight to the terminal. Press it again to go back.
+
+## Everything else
+
+- Fast GPU-accelerated drawing and 10,000 lines of scrollback.
+- A blank line between commands so output is easy to scan.
+- A Tokyo Night colour theme.
+- Font size with **Cmd+=**, **Cmd+-** and **Cmd+0**, remembered between sessions, along with the window's size and position.
+- Right-click to copy the selection, search for it or clear the terminal, or to paste into the input.
+- If your shell exits, Origin starts a new one.
+
+## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| **Enter** | Execute command |
-| **Shift+Enter** | Insert newline |
-| **Shift+Backspace** | Delete backward to next space or `/` |
-| **Escape (2x)** | Clear terminal |
-| **Cmd+C** | Copy the input selection, or the terminal selection |
-| **Ctrl+C** | Send interrupt (SIGINT) |
-| **Ctrl+D** | Send EOF |
-| **Tab** | Accept autocomplete / shell tab-completion |
-| **Arrow Up/Down** | Navigate command history |
-| **Cmd+K** | Toggle command palette |
-| **Cmd+Shift+P** | Toggle command palette |
-| **Cmd+E** | Toggle passthrough mode |
-| **Cmd+F** | Find in terminal |
-| **Cmd+=** | Increase font size |
-| **Cmd+-** | Decrease font size |
-| **Cmd+0** | Reset font size |
+| **Enter** | Run the command |
+| **Shift+Enter** | New line |
+| **Tab** | Take the suggestion, or complete in your shell |
+| **Up / Down** | Earlier and later commands |
+| **Shift+Backspace** | Delete back to the previous space or `/` |
+| **Escape twice** | Clear the terminal |
+| **Cmd+C** | Copy the selection |
+| **Ctrl+C** | Interrupt the running command |
+| **Ctrl+D** | End of input |
+| **Cmd+K** or **Cmd+Shift+P** | Command palette |
+| **Cmd+F** | Find |
+| **Cmd+E** | Send keystrokes straight to the terminal |
+| **Cmd+\\** | Fill a password prompt from 1Password |
+| **Cmd+=** / **Cmd+-** / **Cmd+0** | Larger, smaller or default text |
 
-## Getting Started
+## Build from source
 
 ```bash
 npm install
-npm start
+npm start          # run in development
+npm run make       # build the app
 ```
 
-## Packaging
-
-```bash
-npm run package   # create distributable
-npm run make      # create platform installers
-```
-
-## Tech Stack
-
-- **Electron 44** — desktop shell
-- **React 19** — UI
-- **xterm.js 6** — terminal emulation (WebGL, fit, search, web-links addons)
-- **node-pty** — pseudo-terminal backend
-- **Electron Forge + Webpack** — build tooling
+Origin is built with Electron, React and xterm.js.
 
 ## License
 

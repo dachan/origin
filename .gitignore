@@ -93,3 +93,7 @@ out/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# README demo video and its source, kept local (the README embeds a GitHub-hosted copy)
+demo/
+docs/media/
